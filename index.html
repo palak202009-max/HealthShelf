@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealthShelf – Your health documents, kept in order</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loadErr" hidden style="margin:20px;padding:16px;border:2px solid #a32020;border-radius:12px;background:#fde4e4;color:#600;font:16px system-ui">
+    <b>HealthShelf could not start.</b> Keep <code>index.html</code>, <code>style.css</code> and <code>script.js</code> in the same folder with exactly these names, then reload the page.
+    <div id="loadErrMsg" style="margin-top:6px;font-size:13px"></div>
+  </div>
+  <noscript><p style="padding:20px">HealthShelf needs JavaScript. Please turn it on.</p></noscript>
+
+  <!-- ============ LOGIN / CREATE ACCOUNT ============ -->
+  <section class="auth" id="auth" hidden>
+    <div class="hero">
+      <div class="brand big"><span class="logo" aria-hidden="true"></span>HealthShelf</div>
+      <h1>Your health papers, kept in order and kept private.</h1>
+      <p class="lead">Prescriptions, lab reports, scans and insurance policies in one shelf that only you can open.</p>
+      <ul class="points">
+        <li><b>Locked with your password.</b> Files are encrypted before they are saved on this device.</li>
+        <li><b>Never miss a renewal.</b> Set an expiry date and get reminded before it passes.</li>
+        <li><b>Share on your terms.</b> Choose who may get a copy and when sharing stops.</li>
+      </ul>
+      <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabLogin" aria-selected="true">Log in</button>
+        <button type="button" role="tab" id="tabSignup" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <h2>Welcome back</h2>
+        <label class="field">Email<input type="email" id="lEmail" autocomplete="email"></label>
+        <label class="field">Password
+          <span class="pw"><input type="password" id="lPass" autocomplete="current-password"><button type="button" class="eye" data-eye="lPass">Show</button></span>
+        </label>
+        <p class="err" id="loginErr" role="alert"></p>
+        <button class="btn wide" type="submit" id="loginBtn">Log in</button>
+        <p class="switch">New to HealthShelf? <button type="button" class="link" data-tab="signup">Create an account</button></p>
+      </form>
+
+      <form id="signupForm" novalidate hidden>
+        <h2>Create your account</h2>
+        <label class="field">Full name<input id="sName" autocomplete="name"></label>
+        <label class="field">Email<input type="email" id="sEmail" autocomplete="email"></label>
+        <label class="field">Password
+          <span class="pw"><input type="password" id="sPass" autocomplete="new-password"><button type="button" class="eye" data-eye="sPass">Show</button></span>
+          <span class="meter"><span id="meterBar"></span></span><small id="meterTxt">Use 8+ characters with letters and numbers</small>
+        </label>
+        <label class="field">Confirm password<input type="password" id="sConf" autocomplete="new-password"></label>
+        <p class="err" id="signupErr" role="alert"></p>
+        <button class="btn wide" type="submit" id="signupBtn">Create account</button>
+        <p class="switch">Already registered? <button type="button" class="link" data-tab="login">Log in</button></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE SETUP (right after sign up) ============ -->
+  <section class="onboard" id="onboard" hidden>
+    <div class="ob-card">
+      <div class="top-row"><div class="brand"><span class="logo" aria-hidden="true"></span>HealthShelf</div><button type="button" class="link" id="obLogout">Log out</button></div>
+      <h1 id="obHello">Welcome</h1>
+      <p class="note">Tell us a little about yourself so your shelf is set up properly. Date of birth, gender and blood group are required. Everything else is optional and can be changed any time in My profile. These details stay on this device.</p>
+      <form id="obForm" novalidate>
+        <div id="obFields"></div>
+        <p class="err" id="obErr" role="alert"></p>
+        <button class="btn wide" type="submit">Save and open my dashboard</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD APP ============ -->
+  <div id="app" hidden>
+    <aside class="side">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>HealthShelf</div>
+      <nav id="nav" aria-label="Main">
+        <button data-view="dashboard">Dashboard</button>
+        <button data-view="documents">Documents <b id="nDocs"></b></button>
+        <button data-view="shared">Shared <b id="nShared"></b></button>
+        <button data-view="reminders">Reminders <b id="nRem" class="alert"></b></button>
+        <button data-view="family">Family <b id="nFam"></b></button>
+        <span class="navlabel">Account</span>
+        <button data-view="profile">My profile</button>
+        <button data-view="settings">Settings</button>
+      </nav>
+      <button class="usercard" data-view="profile" aria-label="Open my profile">
+        <span class="avatar" id="avatar"></span>
+        <span class="ucinfo"><strong id="who"></strong><small id="whoMail"></small></span>
+      </button>
+      <div class="sidebtns">
+        <button class="btn ghost sm" id="logoutBtn">Log out</button>
+        <button class="btn ghost sm" id="themeBtn">Theme</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="top">
+        <h1 id="viewTitle">Dashboard</h1>
+        <button class="btn" id="addBtn">Add document</button>
+      </header>
+      <div class="banner" id="banner" hidden></div>
+
+      <section class="view" id="v-dashboard"></section>
+
+      <section class="view" id="v-documents" hidden>
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Search title, provider, tag or note" aria-label="Search documents">
+          <select id="fCatSel" aria-label="Category"></select>
+          <select id="fPerson" aria-label="Person"></select>
+          <select id="fProv" aria-label="Provider"></select>
+          <select id="sortSel" aria-label="Sort">
+            <option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="favOnly"> Starred only</label>
+        </div>
+        <div class="grid" id="grid" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="v-shared" hidden></section>
+      <section class="view" id="v-reminders" hidden></section>
+      <section class="view" id="v-family" hidden></section>
+
+      <section class="view" id="v-profile" hidden></section>
+
+      <section class="view" id="v-settings" hidden>
+        <div class="panel-card">
+          <h2>Your account</h2>
+          <dl class="detail"><dt>Name</dt><dd id="setName"></dd><dt>Email</dt><dd id="setMail"></dd><dt>Security</dt><dd id="setSec"></dd><dt>Storage</dt><dd id="setStore"></dd></dl>
+        </div>
+        <div class="panel-card">
+          <h2>Access protection</h2>
+          <label class="field">Log out automatically after
+            <select id="lockSel"><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select>
+          </label>
+          <p class="note">Too many wrong passwords locks log in for one minute.</p>
+        </div>
+        <form class="panel-card" id="pwForm">
+          <h2>Change password</h2>
+          <div class="two">
+            <label class="field">Current password<input type="password" id="pOld" autocomplete="current-password"></label>
+            <span></span>
+            <label class="field">New password<input type="password" id="pNew" autocomplete="new-password"></label>
+            <label class="field">Confirm new password<input type="password" id="pConf" autocomplete="new-password"></label>
+          </div>
+          <p class="err" id="pwErr" role="alert"></p>
+          <button class="btn" type="submit">Update password</button>
+        </form>
+        <div class="panel-card">
+          <h2>Your data</h2>
+          <div class="sidebtns">
+            <button class="btn ghost" id="csvBtn">Export document list (CSV)</button>
+            <button class="btn ghost" id="notifBtn">Turn on browser reminders</button>
+            <button class="btn ghost danger" id="delAcct">Delete account and all documents</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ DIALOGS ============ -->
+  <dialog id="formDlg">
+    <form id="docForm" method="dialog">
+      <h2 id="formTitle">Add document</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".pdf,image/*">
+        <strong id="fileLabel">Drop a PDF or image here, or click to choose</strong>
+        <small>Up to 10 MB</small>
+      </label>
+      <div class="two">
+        <label class="field">Title<input id="fTitle" maxlength="80"></label>
+        <label class="field">Category<select id="fCat"></select></label>
+        <label class="field">For<select id="fMember"></select></label>
+        <label class="field">Document date<input type="date" id="fDate"></label>
+        <label class="field">Provider (doctor, hospital or insurer)<input id="fDoctor" maxlength="60"></label>
+        <label class="field">Valid until (optional)<input type="date" id="fExpiry"></label>
+        <label class="field">Remind me before expiry<select id="fRemind"><option value="7">7 days</option><option value="15">15 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select></label>
+        <label class="field">Tags (comma separated)<input id="fTags" placeholder="diabetes, annual check-up"></label>
+      </div>
+      <label class="field">Notes<textarea id="fNotes" rows="3" maxlength="400"></textarea></label>
+      <p class="err" id="formErr" role="alert"></p>
+      <div class="actions"><button type="button" class="btn ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn">Save document</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="viewDlg"><div id="viewBody"></div><div class="actions"><button class="btn ghost" id="closeView">Close</button></div></dialog>
+
+  <dialog id="shDlg">
+    <h2>Sharing controls</h2>
+    <label class="chk"><input type="checkbox" id="shOn"> Allow this document to be shared</label>
+    <label class="chk"><input type="checkbox" id="shDl"> Allow a downloadable copy to be sent</label>
+    <label class="field">Stop sharing on<input type="date" id="shUntil"></label>
+    <p class="note">Documents are private by default. Sharing switches off by itself after the end date.</p>
+    <div class="actions"><button class="btn ghost" id="shCancel">Cancel</button><button class="btn ghost" id="shSave">Save settings</button><button class="btn" id="shSend">Save and send copy</button></div>
+  </dialog>
+
+  <dialog id="personDlg">
+    <form id="personForm" method="dialog">
+      <h2>Add a family member</h2>
+      <label class="field">Name<input id="pName" maxlength="30" placeholder="Mom, Dad, Riya"></label>
+      <p class="err" id="personErr" role="alert"></p>
+      <div class="actions"><button type="button" class="btn ghost" id="personCancel">Cancel</button><button type="submit" class="btn">Add person</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="askDlg">
+    <form method="dialog"><p id="askMsg"></p>
+      <div class="actions"><button class="btn ghost" value="cancel">Cancel</button><button class="btn danger-fill" value="ok" id="askOk">Delete</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="script.js"></script>
+  <script>
+    window.addEventListener('error', function (e) { var b = document.getElementById('loadErr'); if (b && !window.__hsReady) { b.hidden = false; document.getElementById('loadErrMsg').textContent = 'Details: ' + e.message; } });
+    setTimeout(function () { if (!window.__hsReady) document.getElementById('loadErr').hidden = false; }, 2500);
+  </script>
+</body>
+</html>
